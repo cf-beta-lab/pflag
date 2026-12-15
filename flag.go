@@ -356,6 +356,17 @@ func (f *FlagSet) HasAvailableFlags() bool {
 	return false
 }
 
+// FlagNames returns a sorted slice of the long names of every flag defined
+// in this FlagSet.
+func (f *FlagSet) FlagNames() []string {
+	names := make([]string, 0, len(f.formal))
+	for _, flag := range f.formal {
+		names = append(names, flag.Name)
+	}
+	sort.Strings(names)
+	return names
+}
+
 // getUnknownFlagsHandling returns the UnknownFlagsHandling value,
 // considering deprecated ParseErrorsWhitelist and UnknownFlags field
 // After removing ParseErrorsWhitelist, this function can be simplified

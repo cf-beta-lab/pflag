@@ -1778,3 +1778,52 @@ func TestFlagSetInitDefaultUsage(t *testing.T) {
 		t.Errorf("expected usage output to contain '--testflag', got %q", got)
 	}
 }
+
+func TestFlagNamesSorted(t *testing.T) {
+	f := NewFlagSet("test", ContinueOnError)
+	f.Bool("bflag", false, "b flag")
+	f.Bool("aflag", false, "a flag")
+	f.Bool("cflag", false, "c flag")
+
+	names := f.FlagNames()
+	want := []string{"aflag", "bflag", "cflag"}
+	if !reflect.DeepEqual(names, want) {
+		t.Errorf("FlagNames() = %v, want %v", names, want)
+	}
+}
+
+func TestFlagNamesEmpty(t *testing.T) {
+	f := NewFlagSet("test", ContinueOnError)
+	names := f.FlagNames()
+	if names == nil {
+		t.Fatal("FlagNames() returned nil for empty FlagSet")
+	}
+	if len(names) != 0 {
+		t.Errorf("FlagNames() = %v, want empty slice", names)
+	}
+}
+
+func TestFlagNamesIncludesHiddenAndDeprecated(t *testing.T) {
+	f := NewFlagSet("test", ContinueOnError)
+	f.Bool("hiddenflag", false, "hidden flag")
+	f.Bool("deprecatedflag", false, "deprecated flag")
+
+	if err := f.MarkHidden("hiddenflag"); err != nil {
+		t.Fatalf("MarkHidden failed: %v", err)
+	}
+	if err := f.MarkDeprecated("deprecatedflag", "use something else"); err != nil {
+		t.Fatalf("MarkDeprecated failed: %v", err)
+	}
+
+	names := f.FlagNames()
+	found := map[string]bool{}
+	for _, n := range names {
+		found[n] = true
+	}
+	if !found["hiddenflag"] {
+		t.Errorf("FlagNames() missing hidden flag: %v", names)
+	}
+	if !found["deprecatedflag"] {
+		t.Errorf("FlagNames() missing deprecated flag: %v", names)
+	}
+}
