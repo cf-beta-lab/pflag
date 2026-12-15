@@ -1827,3 +1827,40 @@ func TestFlagNamesIncludesHiddenAndDeprecated(t *testing.T) {
 		t.Errorf("FlagNames() missing deprecated flag: %v", names)
 	}
 }
+
+func TestHasFlag(t *testing.T) {
+	fs := NewFlagSet("test_has_flag", ContinueOnError)
+	fs.Bool("defined_bool", false, "bool value")
+	fs.Int("defined_unset_int", 0, "int value")
+
+	tests := []struct {
+		name string
+		flag string
+		want bool
+	}{
+		{"defined flag", "defined_bool", true},
+		{"unknown flag", "nonexistent_flag_xyz", false},
+		{"defined but unset flag", "defined_unset_int", true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := fs.HasFlag(tt.flag); got != tt.want {
+				t.Errorf("FlagSet.HasFlag(%q) = %v, want %v", tt.flag, got, tt.want)
+			}
+		})
+	}
+
+	t.Run("package-level HasFlag delegates", func(t *testing.T) {
+		name := "pkg_level_has_flag_test"
+		if HasFlag(name) {
+			t.Errorf("HasFlag(%q) = true before it was defined", name)
+		}
+		Bool(name, false, "bool value")
+		if !HasFlag(name) {
+			t.Errorf("HasFlag(%q) = false, want true", name)
+		}
+		if HasFlag("nonexistent_flag_xyz_pkg") {
+			t.Errorf("HasFlag(%q) = true, want false", "nonexistent_flag_xyz_pkg")
+		}
+	})
+}

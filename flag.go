@@ -438,6 +438,12 @@ func (f *FlagSet) Lookup(name string) *Flag {
 	return f.lookup(f.normalizeFlagName(name))
 }
 
+// HasFlag returns a bool to indicate whether a flag with the given name
+// is defined in this FlagSet.
+func (f *FlagSet) HasFlag(name string) bool {
+	return f.Lookup(name) != nil
+}
+
 // ShorthandLookup returns the Flag structure of the short handed flag,
 // returning nil if none exists.
 // It panics, if len(name) > 1.
@@ -542,6 +548,12 @@ func (f *FlagSet) MarkHidden(name string) error {
 // returning nil if none exists.
 func Lookup(name string) *Flag {
 	return CommandLine.Lookup(name)
+}
+
+// HasFlag returns a bool to indicate whether the command-line FlagSet
+// has a flag defined with the given name.
+func HasFlag(name string) bool {
+	return CommandLine.HasFlag(name)
 }
 
 // ShorthandLookup returns the Flag structure of the short handed flag,
