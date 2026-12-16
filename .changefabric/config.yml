@@ -1,0 +1,16 @@
+grade:
+  guards:
+    # Proposed by ChangeFabric from this repo's CI (#1868): .github/workflows/ci.yaml › test; .github/workflows/ci.yaml › api-compatibility
+    - when: "**"
+      run: go test -race -v ./... && GOARCH=386 CGO_ENABLED=0 go test -v -run
+        '^TestNativeIntegerFlagRange$' .
+    - when: "**"
+      run: go install
+        golang.org/x/exp/cmd/gorelease@v0.0.0-20261119141654-b15d094f3610 &&
+        gorelease -base=latest
+launch:
+  # Proposed by ChangeFabric: no deploy job was found in this repo's CI, so ChangeFabric treats a merged change as
+  # needing no deploy. If this repo deploys another way, add an entry instead:
+  #   - check: "<the deploy job's check-run name>"
+  #     when: "<the paths whose change needs it>"
+  deploy: []
