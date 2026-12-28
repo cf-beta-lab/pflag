@@ -906,6 +906,9 @@ var Usage = func() {
 // NFlag returns the number of flags that have been set.
 func (f *FlagSet) NFlag() int { return len(f.actual) }
 
+// FlagCount returns the number of flags that have been defined on this FlagSet.
+func (f *FlagSet) FlagCount() int { return len(f.formal) }
+
 // NFlag returns the number of command-line flags that have been set.
 func NFlag() int { return len(CommandLine.actual) }
 
